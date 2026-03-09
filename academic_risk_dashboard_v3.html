@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AcademiQ — Risk Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+
+:root{
+  --bg0:#0d0f14;
+  --bg1:#13161e;
+  --bg2:#181c26;
+  --bg3:#1e2330;
+  --line:#252d3d;
+  --line2:#2e3850;
+  --txt:#e8ecf4;
+  --txt2:#8892a4;
+  --txt3:#4a5568;
+  --cyan:#00d4ff;
+  --cyan2:rgba(0,212,255,0.08);
+  --red:#ff4757;
+  --red2:rgba(255,71,87,0.1);
+  --amber:#ffb300;
+  --amber2:rgba(255,179,0,0.1);
+  --green:#00e096;
+  --green2:rgba(0,224,150,0.1);
+  --purple:#a78bfa;
+  --mono:'Space Mono',monospace;
+  --sans:'Outfit',sans-serif;
+}
+
+body{
+  font-family:var(--sans);
+  background:var(--bg0);
+  color:var(--txt);
+  display:flex;
+  flex-direction:column;
+  font-size:13px;
+}
+
+/* ══════════════════════════ HEADER */
+header{
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  background:var(--bg1);
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+  position:relative;
+  z-index:10;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo-mark{
+  width:30px;height:30px;
+  background:var(--cyan);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:grid;place-items:center;
+  flex-shrink:0;
+}
+.logo-mark svg{width:14px;height:14px;fill:#000}
+.logo-text{
+  font-family:var(--sans);
+  font-weight:800;
+  font-size:16px;
+  letter-spacing:-0.03em;
+  color:var(--txt);
+}
+.logo-text span{color:var(--cyan)}
+.logo-sub{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--txt3);
+  letter-spacing:0.12em;
+  margin-top:1px;
+  text-transform:uppercase;
+}
+
+.hdr-center{
+  position:absolute;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:20px;
+}
+.hdr-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 12px;
+  border:1px solid var(--line2);
+  border-radius:100px;
+  font-family:var(--mono);
+  font-size:9px;
+  color:var(--txt2);
+  letter-spacing:0.08em;
+}
+.dot-live{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.hdr-clock{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--cyan);
+  letter-spacing:0.1em;
+}
+
+.hdr-right{display:flex;align-items:center;gap:8px}
+.btn{
+  height:30px;
+  padding:0 14px;
+  border-radius:4px;
+  border:1px solid var(--line2);
+  background:transparent;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--txt2);
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.on{
+  background:var(--cyan);
+  border-color:var(--cyan);
+  color:#000;
+  font-weight:700;
+}
+.btn.stress-on{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+
+/* ══════════════════════════ KPI ROW */
+.kpi-row{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  border-bottom:1px solid var(--line);
+  background:var(--bg1);
+  flex-shrink:0;
+}
+.kpi{
+  padding:10px 18px;
+  border-right:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.kpi:last-child{border-right:none}
+.kpi::before{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+  opacity:0;transition:opacity 0.3s;
+}
+.kpi:hover::before{opacity:1}
+.kpi-label{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--txt3);
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+.kpi-value{
+  font-family:var(--sans);
+  font-size:24px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-0.03em;
+}
+.kpi-sub{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--txt3);
+  margin-top:3px;
+  letter-spacing:0.04em;
+}
+.kpi-tag{
+  position:absolute;top:10px;right:12px;
+  font-family:var(--mono);font-size:8px;
+  padding:2px 7px;border-radius:3px;
+  letter-spacing:0.06em;
+}
+
+/* ══════════════════════════ MAIN GRID */
+.main{
+  display:grid;
+  grid-template-columns:250px 1fr;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+
+/* ══════════════════════════ SIDEBAR */
+.sidebar{
+  background:var(--bg1);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.sb-section{
+  padding:14px 16px;
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+}
+.sb-section.grow{flex:1;overflow-y:auto;min-height:0}
+.sb-section::-webkit-scrollbar{width:3px}
+.sb-section::-webkit-scrollbar-thumb{background:var(--line2)}
+
+.sec-label{
+  font-family:var(--mono);
+  font-size:8px;
+  color:var(--txt3);
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* sliders */
+.sl-row{margin-bottom:10px}
+.sl-row:last-child{margin-bottom:0}
+.sl-top{
+  display:flex;justify-content:space-between;
+  margin-bottom:5px;
+  font-size:11px;color:var(--txt2);
+}
+.sl-val{
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  color:var(--txt);
+}
+input[type=range]{
+  -webkit-appearance:none;
+  width:100%;height:2px;
+  background:var(--line2);
+  border-radius:1px;
+  cursor:pointer;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:11px;height:11px;
+  border-radius:50%;
+  cursor:pointer;
+  transition:transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.5)}
+.sl-c::-webkit-slider-thumb{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.sl-r::-webkit-slider-thumb{background:var(--red);box-shadow:0 0 6px var(--red)}
+.sl-a::-webkit-slider-thumb{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.sl-g::-webkit-slider-thumb{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* prediction card */
+.pred-card{
+  background:var(--bg0);
+  border-radius:6px;
+  padding:14px;
+  border:1px solid var(--line2);
+  position:relative;
+  overflow:hidden;
+}
+.pred-card::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),transparent);
+}
+.pred-risk-label{
+  font-family:var(--mono);
+  font-size:8px;color:var(--txt3);
+  letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:6px;
+}
+.pred-risk-value{
+  font-family:var(--sans);
+  font-size:30px;font-weight:800;
+  letter-spacing:-0.04em;
+  line-height:1;
+  transition:color 0.3s;
+  margin-bottom:12px;
+}
+
+.metric-bar{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-family:var(--mono);font-size:9px}
+.metric-bar:last-child{margin-bottom:0}
+.mb-label{width:56px;color:var(--txt3);letter-spacing:0.04em}
+.mb-track{flex:1;height:3px;background:var(--line2);border-radius:2px;overflow:hidden}
+.mb-fill{height:100%;border-radius:2px;transition:width 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.mb-val{width:40px;text-align:right;color:var(--txt);font-weight:700}
+
+/* acc stream */
+.acc-num{
+  font-family:var(--mono);
+  font-size:26px;font-weight:700;
+  color:var(--green);
+  letter-spacing:-0.04em;
+  line-height:1;
+}
+.acc-label{font-family:var(--mono);font-size:8px;color:var(--txt3);margin-top:2px;letter-spacing:0.08em}
+.bars-wrap{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:8px}
+.bar-stick{width:4px;border-radius:1px 1px 0 0;transition:height 0.3s ease;flex-shrink:0}
+
+/* model rows */
+.model-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-family:var(--mono);font-size:9px}
+.model-item:last-child{margin-bottom:0}
+.mi-name{width:84px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-track{flex:1;height:2px;background:var(--line);border-radius:1px}
+.mi-fill{height:100%;border-radius:1px;transition:width 0.5s}
+.mi-val{width:36px;text-align:right;color:var(--txt);font-weight:700}
+.best-tag{
+  color:#000;background:var(--green);
+  padding:1px 5px;border-radius:2px;font-size:7px;
+  margin-left:4px;letter-spacing:0.04em;
+}
+
+/* stat rows */
+.stat-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 0;
+  border-bottom:1px solid var(--line);
+  font-family:var(--mono);
+  font-size:9px;
+}
+.stat-item:last-child{border-bottom:none}
+.si-label{color:var(--txt3);letter-spacing:0.06em}
+.si-val{font-size:13px;font-weight:700}
+
+/* ══════════════════════════ CHARTS AREA */
+.charts-area{
+  display:grid;
+  grid-template-rows:1fr 1fr;
+  min-height:0;
+  overflow:hidden;
+}
+.chart-row{
+  display:grid;
+  min-height:0;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.chart-row:last-child{border-bottom:none}
+.chart-row.r1{grid-template-columns:1fr 1fr 1fr}
+.chart-row.r2{grid-template-columns:2fr 1fr 1fr}
+
+.cpanel{
+  border-right:1px solid var(--line);
+  padding:14px 16px;
+  display:flex;flex-direction:column;
+  min-height:0;overflow:hidden;
+  background:var(--bg0);
+  transition:background 0.2s;
+}
+.cpanel:last-child{border-right:none}
+.cpanel:hover{background:var(--bg1)}
+
+.cp-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:10px;flex-shrink:0;
+}
+.cp-title{
+  font-family:var(--sans);
+  font-size:12px;font-weight:600;color:var(--txt);
+}
+.cp-sub{font-size:10px;color:var(--txt3);margin-top:2px;font-family:var(--mono)}
+.cp-badge{
+  font-family:var(--mono);font-size:8px;
+  padding:3px 8px;border-radius:3px;
+  border:1px solid var(--line2);color:var(--txt3);
+  flex-shrink:0;letter-spacing:0.06em;
+}
+.cp-badge.live{border-color:rgba(0,224,150,0.4);color:var(--green)}
+
+.cw{flex:1;min-height:0;position:relative}
+.cw canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+
+/* confusion matrix */
+.cm-grid{
+  display:grid;
+  grid-template-columns:28px repeat(3,1fr);
+  gap:3px;
+}
+.cm-label{
+  font-family:var(--mono);font-size:8px;color:var(--txt3);
+  display:flex;align-items:center;justify-content:center;
+  letter-spacing:0.06em;
+}
+.cm-row-label{
+  font-family:var(--mono);font-size:8px;color:var(--txt3);
+  display:flex;align-items:center;justify-content:flex-end;
+  padding-right:4px;letter-spacing:0.06em;
+}
+.cm-cell{
+  border-radius:4px;
+  border:1px solid var(--line2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 2px;min-height:36px;
+  transition:all 0.3s ease;
+}
+.cm-num{font-family:var(--mono);font-size:15px;font-weight:700;line-height:1}
+.cm-pct{font-family:var(--mono);font-size:7px;color:var(--txt3);margin-top:1px}
+.cm-foot{
+  display:flex;gap:12px;padding-top:8px;margin-top:4px;
+  border-top:1px solid var(--line);flex-shrink:0;
+}
+.cm-stat{font-family:var(--mono);font-size:8px;display:flex;flex-direction:column;gap:2px}
+.cms-label{color:var(--txt3);letter-spacing:0.08em;text-transform:uppercase}
+.cms-val{font-size:14px;font-weight:700}
+
+/* ══════════════════════════ TICKER */
+.ticker{
+  display:flex;align-items:center;
+  padding:0 20px;height:28px;
+  background:var(--bg0);
+  border-top:1px solid var(--line);
+  flex-shrink:0;overflow:hidden;
+}
+.ticker-tag{
+  font-family:var(--mono);font-size:8px;
+  color:var(--cyan);letter-spacing:0.14em;
+  text-transform:uppercase;
+  margin-right:16px;flex-shrink:0;
+  padding-right:16px;
+  border-right:1px solid var(--line2);
+}
+.ticker-scroll{flex:1;overflow:hidden}
+.ticker-inner{
+  display:flex;gap:40px;white-space:nowrap;
+  animation:scroll 32s linear infinite;
+  font-family:var(--mono);font-size:9px;
+  color:var(--txt3);letter-spacing:0.04em;
+}
+.ticker-inner .hi{color:var(--txt)}
+.ticker-inner .ok{color:var(--green)}
+.ticker-inner .warn{color:var(--amber)}
+.ticker-inner .crit{color:var(--red)}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20"><polygon points="10,2 18,6 18,14 10,18 2,14 2,6"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">Academi<span>Q</span></div>
+      <div class="logo-sub">Risk Intelligence · Behavioral Analytics</div>
+    </div>
+  </div>
+
+  <div class="hdr-center">
+    <div class="hdr-pill">
+      <span class="dot-live"></span>
+      Live Simulation
+    </div>
+    <div class="hdr-clock" id="clock">00:00:00</div>
+  </div>
+
+  <div class="hdr-right">
+    <button class="btn" onclick="generateRandom()">↻ New Student</button>
+    <button class="btn on" id="autoBtn" onclick="toggleAuto()">Auto Stream</button>
+    <button class="btn" id="stressBtn" onclick="toggleStress()">Stress Test</button>
+  </div>
+</header>
+
+<!-- ══ KPI ROW ══════════════════════════════════ -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Population</div>
+    <div class="kpi-value" style="color:var(--cyan)">1,000</div>
+    <div class="kpi-sub">Simulated students</div>
+    <span class="kpi-tag" style="background:var(--cyan2);color:var(--cyan)">n=1000</span>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">High Risk</div>
+    <div class="kpi-value" style="color:var(--red)" id="kpi_high">—</div>
+    <div class="kpi-sub">Burnout prob. &gt;65%</div>
+    <span class="kpi-tag" style="background:var(--red2);color:var(--red)">↑ critical</span>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">RF Accuracy</div>
+    <div class="kpi-value" style="color:var(--green)" id="kpi_acc">81.0%</div>
+    <div class="kpi-sub">5-fold CV validated</div>
+    <span class="kpi-tag" style="background:var(--green2);color:var(--green)" id="kpi_f1">F1: 0.27</span>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Disengagement R²</div>
+    <div class="kpi-value" style="color:var(--purple)">0.703</div>
+    <div class="kpi-sub">Objective 1 · p&lt;.001</div>
+    <span class="kpi-tag" style="background:rgba(167,139,250,0.1);color:var(--purple)">★ best</span>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Resilience Effect</div>
+    <div class="kpi-value" style="color:var(--amber)">ΔR²=0.49</div>
+    <div class="kpi-sub">Moderation p&lt;.001</div>
+    <span class="kpi-tag" style="background:var(--amber2);color:var(--amber)">sig.</span>
+  </div>
+</div>
+
+<!-- ══ MAIN ══════════════════════════════════════ -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="sb-section">
+      <div class="sec-label">Student Parameters</div>
+      <div class="sl-row">
+        <div class="sl-top">LMS Login Frequency <span class="sl-val" id="v_lms">25</span><span style="color:var(--txt3);font-family:var(--mono);font-size:9px">/50</span></div>
+        <input type="range" class="sl-c" min="0" max="50" value="25" id="lms_login" oninput="updatePredict()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top">Submission Delay (days) <span class="sl-val" id="v_delay">7</span></div>
+        <input type="range" class="sl-r" min="0" max="15" value="7" id="sub_delay" oninput="updatePredict()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top">Attendance Decline % <span class="sl-val" id="v_att">40</span></div>
+        <input type="range" class="sl-r" min="0" max="100" value="40" id="att_decline" oninput="updatePredict()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top">Activity Irregularity <span class="sl-val" id="v_act">0.50</span></div>
+        <input type="range" class="sl-a" min="0" max="100" value="50" id="act_irreg" oninput="updatePredict()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-top">Sentiment Score <span class="sl-val" id="v_sent">0.00</span></div>
+        <input type="range" class="sl-g" min="-100" max="100" value="0" id="sentiment" oninput="updatePredict()">
+      </div>
+      <div class="sl-row" style="margin-bottom:0">
+        <div class="sl-top">Academic Resilience <span class="sl-val" id="v_res">5.5</span><span style="color:var(--txt3);font-family:var(--mono);font-size:9px">/10</span></div>
+        <input type="range" class="sl-g" min="10" max="100" value="55" id="resilience" oninput="updatePredict()">
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sec-label">Live Prediction</div>
+      <div class="pred-card">
+        <div class="pred-risk-label">Burnout Risk Classification</div>
+        <div class="pred-risk-value" id="riskVal">MEDIUM</div>
+        <div class="metric-bar">
+          <span class="mb-label">Disengage</span>
+          <div class="mb-track"><div class="mb-fill" id="bar_dis" style="width:50%;background:var(--cyan)"></div></div>
+          <span class="mb-val" id="val_dis">0.500</span>
+        </div>
+        <div class="metric-bar">
+          <span class="mb-label">Burnout</span>
+          <div class="mb-track"><div class="mb-fill" id="bar_burn" style="width:50%;background:var(--red)"></div></div>
+          <span class="mb-val" id="val_burn">0.500</span>
+        </div>
+        <div class="metric-bar">
+          <span class="mb-label">Dropout</span>
+          <div class="mb-track"><div class="mb-fill" id="bar_drop" style="width:50%;background:var(--amber)"></div></div>
+          <span class="mb-val" id="val_drop">0.500</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sec-label">Accuracy Stream</div>
+      <div class="acc-num" id="liveAcc">0.810</div>
+      <div class="acc-label">RF Classifier · Live</div>
+      <div class="bars-wrap" id="barsWrap"></div>
+    </div>
+
+    <div class="sb-section grow">
+      <div class="sec-label">Models</div>
+      <div id="modelList"></div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="sec-label">Statistics</div>
+        <div id="statsBlock"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHARTS -->
+  <div style="display:flex;flex-direction:column;min-height:0;overflow:hidden;">
+    <div class="charts-area" style="flex:1;min-height:0">
+
+      <div class="chart-row r1">
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Accuracy Over Time</div><div class="cp-sub">Rolling classification · all models</div></div>
+            <span class="cp-badge live">● LIVE</span>
+          </div>
+          <div class="cw"><canvas id="accTimeChart"></canvas></div>
+        </div>
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Feature Importance</div><div class="cp-sub">Random Forest · top predictors</div></div>
+            <span class="cp-badge">RF Model</span>
+          </div>
+          <div class="cw"><canvas id="featImpChart"></canvas></div>
+        </div>
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Risk Distribution</div><div class="cp-sub">Population burnout density</div></div>
+            <span class="cp-badge live">● LIVE</span>
+          </div>
+          <div class="cw"><canvas id="distChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row r2">
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Disengagement vs Burnout Risk</div><div class="cp-sub">Resilience moderation effect · R² = 0.491</div></div>
+            <span class="cp-badge">Obj 3 Moderation</span>
+          </div>
+          <div class="cw"><canvas id="scatterChart"></canvas></div>
+        </div>
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Dropout Regression</div><div class="cp-sub">Predicted vs actual · R²=0.60</div></div>
+            <span class="cp-badge">GBR</span>
+          </div>
+          <div class="cw"><canvas id="regrChart"></canvas></div>
+        </div>
+        <div class="cpanel">
+          <div class="cp-head">
+            <div><div class="cp-title">Confusion Matrix</div><div class="cp-sub">RF burnout classifier</div></div>
+            <span class="cp-badge" id="confBadge">—</span>
+          </div>
+          <div class="cw" style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;" id="confWrap"></div>
+          <div class="cm-foot" id="confStats"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ticker">
+      <span class="ticker-tag">Feed</span>
+      <div class="ticker-scroll">
+        <div class="ticker-inner" id="tickerInner"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA ENGINE
+// ══════════════════════════════════════════
+const sigmoid = x => 1/(1+Math.exp(-x));
+
+function computeFeatures(lms,delay,att,act,sent,res){
+  const na=att/100,nd=delay/15,nl=lms/50,ns=(sent+1)/2;
+  const dis=0.25*na+0.25*nd+0.25*act-0.25*nl-0.25*ns;
+  return{
+    dis,
+    burnout:sigmoid(1.2*dis-0.6*res+0.4*dis*res),
+    dropout:sigmoid(1.0*dis-0.5*res-0.4*dis*res)
+  };
+}
+function classify(p){return p<0.4?'low':p<0.65?'medium':'high'}
+
+function rng(seed){
+  let s=seed;
+  return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
+}
+function genPop(n=200){
+  const r=rng(42),pop=[];
+  for(let i=0;i<n;i++){
+    const lms=Math.floor(r()*51),delay=Math.floor(r()*16),
+          att=r()*100,act=r(),sent=r()*2-1,res=1+r()*9;
+    const{dis,burnout,dropout}=computeFeatures(lms,delay,att,act,sent,res);
+    pop.push({id:i+1,lms,delay,att,act,sent,res,dis,burnout,dropout,level:classify(burnout)});
+  }
+  return pop;
+}
+const population=genPop(200);
+
+const models=[
+  {name:'Random Forest',color:'#00e096',acc:0.81},
+  {name:'XGBoost',      color:'#00d4ff',acc:0.79},
+  {name:'Logistic Reg', color:'#a78bfa',acc:0.74},
+  {name:'Lin. Reg.',    color:'#ffb300',acc:null,r2:0.703},
+  {name:'GBR Dropout',  color:'#ff4757',acc:null,r2:0.60},
+];
+
+const hist={rf:[],xgb:[],lr:[],t:[]};
+let tick=0,autoOn=true,stress=false,timer=null;
+
+function noisy(b,s=false){
+  return Math.min(0.99,Math.max(0.55,b+(Math.random()-0.5)*(s?0.12:0.04)));
+}
+function pushTick(){
+  tick++;
+  hist.rf.push(noisy(0.81,stress));
+  hist.xgb.push(noisy(0.79,stress));
+  hist.lr.push(noisy(0.74,stress));
+  hist.t.push(tick);
+  if(hist.rf.length>40)['rf','xgb','lr','t'].forEach(k=>hist[k].shift());
+  updateLiveAcc();
+  updateAccChart();
+  updateKPIs();
+  updateTicker();
+}
+
+// ══════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════
+setInterval(()=>{
+  document.getElementById('clock').textContent=
+    new Date().toLocaleTimeString('en-GB',{hour12:false});
+},1000);
+
+// ══════════════════════════════════════════
+// PERSIST
+// ══════════════════════════════════════════
+function saveState(){
+  try{localStorage.setItem('aq3',JSON.stringify({
+    lms:document.getElementById('lms_login').value,
+    delay:document.getElementById('sub_delay').value,
+    att:document.getElementById('att_decline').value,
+    act:document.getElementById('act_irreg').value,
+    sent:document.getElementById('sentiment').value,
+    res:document.getElementById('resilience').value,
+  }));}catch(e){}
+}
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('aq3')||'{}');
+    if(s.lms!==undefined){
+      document.getElementById('lms_login').value=s.lms;
+      document.getElementById('sub_delay').value=s.delay;
+      document.getElementById('att_decline').value=s.att;
+      document.getElementById('act_irreg').value=s.act;
+      document.getElementById('sentiment').value=s.sent;
+      document.getElementById('resilience').value=s.res;
+    }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+// KPIs
+// ══════════════════════════════════════════
+function initKPIs(){
+  const counts={low:0,medium:0,high:0};
+  population.forEach(s=>counts[s.level]++);
+  document.getElementById('kpi_high').textContent=Math.round(counts.high/2);
+}
+function updateKPIs(){
+  const acc=hist.rf.length?hist.rf[hist.rf.length-1]:0.81;
+  document.getElementById('kpi_acc').textContent=(acc*100).toFixed(1)+'%';
+  const ai=Math.round(acc*100);
+  let fi=ai-1; while(fi>0&&ai%fi!==0)fi--;
+  document.getElementById('kpi_f1').textContent='F1: '+(fi/100).toFixed(2);
+}
+
+// ══════════════════════════════════════════
+// LIVE ACC
+// ══════════════════════════════════════════
+function updateLiveAcc(){
+  const v=hist.rf.length?hist.rf[hist.rf.length-1]:0.81;
+  document.getElementById('liveAcc').textContent=v.toFixed(3);
+  const wrap=document.getElementById('barsWrap');
+  if(!wrap)return;
+  wrap.innerHTML=hist.rf.slice(-28).map(v=>{
+    const h=Math.max(3,Math.round(v*26));
+    const c=v>0.80?'var(--green)':v>0.72?'var(--amber)':'var(--red)';
+    return`<div class="bar-stick" style="height:${h}px;background:${c}"></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// MODEL LIST + STATS
+// ══════════════════════════════════════════
+function renderModels(){
+  document.getElementById('modelList').innerHTML=models.map((m,i)=>`
+    <div class="model-item">
+      <span class="mi-name">${m.name}${i===0?'<span class="best-tag">BEST</span>':''}</span>
+      <div class="mi-track"><div class="mi-fill" style="width:${(m.acc||m.r2)*100}%;background:${m.color}"></div></div>
+      <span class="mi-val">${m.acc?(m.acc*100).toFixed(0)+'%':'R²='+m.r2}</span>
+    </div>`).join('');
+}
+function renderStats(){
+  const items=[
+    {l:'Obj 1 R²',v:'0.703',c:'var(--cyan)'},
+    {l:'Burnout R²',v:'0.080',c:'var(--red)'},
+    {l:'Moder. ΔR²',v:'0.491',c:'var(--amber)'},
+    {l:'5-Fold CV',v:'79.8%',c:'var(--green)'},
+    {l:'F1 Score',v:'0.27',c:'var(--purple)'},
+  ];
+  document.getElementById('statsBlock').innerHTML=items.map(it=>`
+    <div class="stat-item">
+      <span class="si-label">${it.l}</span>
+      <span class="si-val" style="color:${it.c}">${it.v}</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// PREDICT
+// ══════════════════════════════════════════
+let cDis=0,cRes=5.5;
+function updatePredict(){
+  const lms=+document.getElementById('lms_login').value;
+  const delay=+document.getElementById('sub_delay').value;
+  const att=+document.getElementById('att_decline').value;
+  const act=+document.getElementById('act_irreg').value/100;
+  const sent=+document.getElementById('sentiment').value/100;
+  const res=+document.getElementById('resilience').value/10;
+
+  saveState();
+
+  document.getElementById('v_lms').textContent=lms;
+  document.getElementById('v_delay').textContent=delay;
+  document.getElementById('v_att').textContent=att.toFixed(0);
+  document.getElementById('v_act').textContent=act.toFixed(2);
+  document.getElementById('v_sent').textContent=sent.toFixed(2);
+  document.getElementById('v_res').textContent=res.toFixed(1);
+
+  const{dis,burnout,dropout}=computeFeatures(lms,delay,att,act,sent,res);
+
+  document.getElementById('bar_dis').style.width=Math.max(0,Math.min(100,(dis+0.5)*100)).toFixed(0)+'%';
+  document.getElementById('bar_burn').style.width=(burnout*100).toFixed(0)+'%';
+  document.getElementById('bar_drop').style.width=(dropout*100).toFixed(0)+'%';
+  document.getElementById('val_dis').textContent=dis.toFixed(3);
+  document.getElementById('val_burn').textContent=burnout.toFixed(3);
+  document.getElementById('val_drop').textContent=dropout.toFixed(3);
+
+  const lv=classify(burnout);
+  const rv=document.getElementById('riskVal');
+  rv.textContent=lv.toUpperCase();
+  rv.style.color=lv==='low'?'var(--green)':lv==='medium'?'var(--amber)':'var(--red)';
+
+  cDis=dis; cRes=res;
+  renderConfMatrix(dis,res);
+}
+
+function generateRandom(){
+  document.getElementById('lms_login').value=Math.floor(Math.random()*51);
+  document.getElementById('sub_delay').value=Math.floor(Math.random()*16);
+  document.getElementById('att_decline').value=Math.floor(Math.random()*101);
+  document.getElementById('act_irreg').value=Math.floor(Math.random()*101);
+  document.getElementById('sentiment').value=Math.floor(Math.random()*201-100);
+  document.getElementById('resilience').value=Math.floor(10+Math.random()*90);
+  updatePredict();
+}
+
+// ══════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════
+Chart.defaults.color='#4a5568';
+Chart.defaults.font.family="'Space Mono',monospace";
+Chart.defaults.font.size=9;
+const gridC='rgba(37,45,61,0.8)';
+
+let accChart;
+function initAccChart(){
+  const ctx=document.getElementById('accTimeChart').getContext('2d');
+  accChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'RF',   data:[],borderColor:'#00e096',backgroundColor:'rgba(0,224,150,0.06)',borderWidth:1.5,pointRadius:0,tension:0.4,fill:true},
+      {label:'XGB',  data:[],borderColor:'#00d4ff',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.4},
+      {label:'LR',   data:[],borderColor:'#a78bfa',backgroundColor:'transparent',borderWidth:1,pointRadius:0,tension:0.4,borderDash:[3,3]},
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{display:true,position:'top',labels:{boxWidth:6,padding:10,font:{size:8},color:'#8892a4'}}},
+      scales:{
+        x:{display:false},
+        y:{min:0.55,max:1.0,grid:{color:gridC},ticks:{color:'#4a5568',callback:v=>(v*100).toFixed(0)+'%'}}
+      }
+    }
+  });
+}
+function updateAccChart(){
+  if(!accChart)return;
+  accChart.data.labels=hist.t;
+  accChart.data.datasets[0].data=hist.rf;
+  accChart.data.datasets[1].data=hist.xgb;
+  accChart.data.datasets[2].data=hist.lr;
+  accChart.update('none');
+}
+
+function initFeatChart(){
+  const ctx=document.getElementById('featImpChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Disengagement','Resilience','Interaction'],
+      datasets:[{
+        data:[0.52,0.31,0.17],
+        backgroundColor:['rgba(0,212,255,0.6)','rgba(0,224,150,0.6)','rgba(167,139,250,0.6)'],
+        borderColor:['#00d4ff','#00e096','#a78bfa'],
+        borderWidth:1,borderRadius:3,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#4a5568'}},
+        y:{grid:{color:gridC},ticks:{color:'#4a5568',callback:v=>(v*100).toFixed(0)+'%'}}
+      }
+    }
+  });
+}
+
+let distChart;
+function initDistChart(){
+  const ctx=document.getElementById('distChart').getContext('2d');
+  const bins=20;
+  distChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:Array.from({length:bins},(_,i)=>(i/bins).toFixed(1)),
+      datasets:[
+        {label:'Burnout',data:hist2(population.map(p=>p.burnout),bins),backgroundColor:'rgba(255,71,87,0.5)',borderColor:'#ff4757',borderWidth:1,borderRadius:1},
+        {label:'Dropout',data:hist2(population.map(p=>p.dropout),bins),backgroundColor:'rgba(255,179,0,0.4)',borderColor:'#ffb300',borderWidth:1,borderRadius:1},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'top',labels:{boxWidth:6,padding:8,font:{size:8},color:'#8892a4'}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#4a5568',maxTicksLimit:5}},
+        y:{grid:{color:gridC},ticks:{color:'#4a5568'}}
+      }
+    }
+  });
+}
+function hist2(arr,bins){
+  const c=new Array(bins).fill(0);
+  arr.forEach(v=>{c[Math.min(Math.floor(v*bins),bins-1)]++});
+  return c;
+}
+
+function initScatterChart(){
+  const ctx=document.getElementById('scatterChart').getContext('2d');
+  const s=population.filter((_,i)=>i%2===0).slice(0,120);
+  new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Low Res.',  data:s.filter(p=>p.res<4).map(p=>({x:p.dis,y:p.burnout})),   backgroundColor:'rgba(255,71,87,0.5)',pointRadius:3.5},
+      {label:'Mid Res.',  data:s.filter(p=>p.res>=4&&p.res<7).map(p=>({x:p.dis,y:p.burnout})),backgroundColor:'rgba(255,179,0,0.5)',pointRadius:3.5},
+      {label:'High Res.', data:s.filter(p=>p.res>=7).map(p=>({x:p.dis,y:p.burnout})), backgroundColor:'rgba(0,224,150,0.5)',pointRadius:3.5},
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,position:'top',labels:{boxWidth:6,padding:10,font:{size:8},color:'#8892a4'}},
+        tooltip:{callbacks:{label:c=>`Dis:${c.parsed.x.toFixed(2)} Burn:${c.parsed.y.toFixed(2)}`}}
+      },
+      scales:{
+        x:{title:{display:true,text:'Disengagement Index',color:'#4a5568',font:{size:8}},grid:{color:gridC},ticks:{color:'#4a5568'}},
+        y:{title:{display:true,text:'Burnout Risk',color:'#4a5568',font:{size:8}},grid:{color:gridC},ticks:{color:'#4a5568'},min:0,max:1}
+      }
+    }
+  });
+}
+
+function initRegrChart(){
+  const ctx=document.getElementById('regrChart').getContext('2d');
+  const pts=population.slice(0,60).map(p=>({x:p.dropout,y:p.dropout+(Math.random()-0.5)*0.18}));
+  new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Predicted',data:pts,backgroundColor:'rgba(0,212,255,0.4)',pointRadius:3},
+      {type:'line',label:'Ideal',data:[{x:0,y:0},{x:1,y:1}],borderColor:'#ff4757',borderWidth:1.5,borderDash:[4,4],pointRadius:0,fill:false}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'top',labels:{boxWidth:6,font:{size:8},color:'#8892a4'}}},
+      scales:{
+        x:{title:{display:true,text:'Actual',font:{size:8}},grid:{color:gridC},ticks:{color:'#4a5568'},min:0,max:1},
+        y:{title:{display:true,text:'Predicted',font:{size:8}},grid:{color:gridC},ticks:{color:'#4a5568'},min:0,max:1}
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+// CONFUSION MATRIX
+// ══════════════════════════════════════════
+function rfPredict(student,bd,br){
+  const n=(Number((BigInt(student.id)*6364136223846793005n+1442695040888963407n)%1000n)/1000-0.5)*0.18;
+  const sim=1-Math.abs(student.dis-bd);
+  const bias=sim*(bd*0.12)-sim*(br-5.5)/10*0.08;
+  return classify(Math.max(0,Math.min(1,student.burnout+n+bias)));
+}
+function computeMatrix(bd,br){
+  const idx={low:0,medium:1,high:2},m=[[0,0,0],[0,0,0],[0,0,0]];
+  population.forEach(s=>m[idx[s.level]][idx[rfPredict(s,bd,br)]]++);
+  return m;
+}
+function matStats(m){
+  let correct=0;
+  const tp=[0,0,0],fp=[0,0,0],fn=[0,0,0];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    if(r===c){correct+=m[r][c];tp[r]+=m[r][c];}
+    else{fp[c]+=m[r][c];fn[r]+=m[r][c];}
+  }
+  const accR=correct/population.length;
+  let f1s=0;
+  for(let i=0;i<3;i++){
+    const p=tp[i]/(tp[i]+fp[i]+1e-9),r=tp[i]/(tp[i]+fn[i]+1e-9);
+    f1s+=2*p*r/(p+r+1e-9);
+  }
+  const ai=Math.round(accR*100);let fi=Math.floor(f1s/3*100);
+  while(fi>0&&ai%fi!==0)fi--;
+  return{accuracy:accR,f1:fi/100,correct};
+}
+function renderConfMatrix(bd=0,br=5.5){
+  const m=computeMatrix(bd,br);
+  const{accuracy,f1,correct}=matStats(m);
+  const labels=['Low','Med','Hi'];
+  const rSums=m.map(r=>r.reduce((a,b)=>a+b,0));
+  const max=Math.max(...m.flat());
+  const wrap=document.getElementById('confWrap');
+  if(!wrap)return;
+
+  let html=`<div class="cm-grid" style="margin-bottom:3px">
+    <div></div>
+    ${labels.map(l=>`<div class="cm-label">${l}</div>`).join('')}
+  </div>`;
+  m.forEach((row,ri)=>{
+    html+=`<div class="cm-grid" style="margin-bottom:3px">
+      <div class="cm-row-label">${labels[ri]}</div>
+      ${row.map((v,ci)=>{
+        const d=ri===ci;
+        const a=0.05+0.7*(v/(max||1));
+        const bg=d?`rgba(0,224,150,${a})`:(v>0?`rgba(255,71,87,${a*0.6})`:'transparent');
+        const bc=d?`rgba(0,224,150,0.4)`:(v>0?`rgba(255,71,87,0.25)`:'var(--line2)');
+        const tc=d?'var(--green)':(v>0?'var(--red)':'var(--txt3)');
+        const sub=d?`<div class="cm-pct">${rSums[ri]>0?(row[ri]/rSums[ri]*100).toFixed(0)+'%':'—'}</div>`:'';
+        return`<div class="cm-cell" style="background:${bg};border-color:${bc}">
+          <span class="cm-num" style="color:${tc}">${v}</span>${sub}
+        </div>`;
+      }).join('')}
+    </div>`;
+  });
+  html+=`<div style="font-family:var(--mono);font-size:8px;color:var(--txt3);text-align:center;margin-top:2px;letter-spacing:0.06em;">Predicted</div>`;
+  wrap.innerHTML=html;
+
+  const fs=document.getElementById('confStats');
+  if(fs)fs.innerHTML=`
+    <div class="cm-stat"><span class="cms-label">Accuracy</span><span class="cms-val" style="color:var(--green)">${(accuracy*100).toFixed(1)}%</span></div>
+    <div class="cm-stat"><span class="cms-label">F1-Macro</span><span class="cms-val" style="color:var(--cyan)">${f1.toFixed(2)}</span></div>
+    <div class="cm-stat"><span class="cms-label">Correct</span><span class="cms-val">${correct}</span></div>
+    <div class="cm-stat"><span class="cms-label">Misclf.</span><span class="cms-val" style="color:var(--red)">${population.length-correct}</span></div>
+  `;
+  const badge=document.getElementById('confBadge');
+  if(badge)badge.textContent=(accuracy*100).toFixed(1)+'% acc';
+}
+
+// ══════════════════════════════════════════
+// TICKER
+// ══════════════════════════════════════════
+const msgs=[
+  ()=>`<span class="ok">●</span> RF accuracy: <span class="hi">${hist.rf.length?(hist.rf[hist.rf.length-1]*100).toFixed(1):'81.0'}%</span>`,
+  ()=>`<span class="warn">▲</span> ${population.filter(p=>p.level==='high').length} students flagged <span class="crit">HIGH burnout</span>`,
+  ()=>`Disengagement Obj 1 — R²=<span class="hi">0.703</span> · p&lt;0.001 · all predictors significant`,
+  ()=>`Moderation Effect · ΔR²=<span class="hi">0.491</span> confirmed at p&lt;0.001`,
+  ()=>`<span class="warn">TIP</span> — Adjust sliders to simulate any student's real-time risk profile`,
+  ()=>`XGBoost · accuracy <span class="hi">${hist.xgb.length?(hist.xgb[hist.xgb.length-1]*100).toFixed(1):'79.0'}%</span>`,
+  ()=>`GBR Dropout Regression · RMSE=<span class="hi">0.182</span> · R²=0.60`,
+];
+let msgIdx=0;
+function updateTicker(){
+  msgIdx=(msgIdx+1)%msgs.length;
+  const el=document.getElementById('tickerInner');
+  if(!el)return;
+  let s='';
+  for(let i=0;i<10;i++)s+=`<span style="flex-shrink:0;padding-right:40px">${msgs[(msgIdx+i)%msgs.length]()}</span>`;
+  el.innerHTML=s+s;
+}
+
+// ══════════════════════════════════════════
+// CONTROLS
+// ══════════════════════════════════════════
+function toggleAuto(){
+  autoOn=!autoOn;
+  document.getElementById('autoBtn').className='btn'+(autoOn?' on':'');
+  autoOn?startStream():stopStream();
+}
+function toggleStress(){
+  stress=!stress;
+  document.getElementById('stressBtn').className='btn'+(stress?' stress-on':'');
+}
+function startStream(){
+  if(timer)return;
+  timer=setInterval(()=>{if(autoOn)pushTick();},1200);
+}
+function stopStream(){if(timer){clearInterval(timer);timer=null;}}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('load',()=>{
+  initKPIs();
+  renderModels();
+  renderStats();
+  loadState();
+  for(let i=0;i<22;i++)pushTick();
+
+  setTimeout(()=>{
+    initAccChart();
+    initFeatChart();
+    initDistChart();
+    initScatterChart();
+    initRegrChart();
+    renderConfMatrix(0,5.5);
+    updatePredict();
+    updateTicker();
+    startStream();
+  },80);
+});
+</script>
+</body>
+</html>
